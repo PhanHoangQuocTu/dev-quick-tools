@@ -1,53 +1,78 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
-import { tools } from "@/lib/tools";
+import { filterTools, toolCategories } from "@/lib/tools";
 import { AdSlot } from "@/components/hub/AdSlot";
+import { Button } from "@/components/ui/button";
 
 const Index = () => {
-  return (
-    <div className="mx-auto max-w-[1280px] px-4 md:px-6 py-8 md:py-12 flex flex-col gap-10">
-      {/* Hero */}
-      <section className="flex flex-col gap-3">
-        <h1 className="text-3xl md:text-5xl font-bold tracking-tight flex items-center gap-3 flex-wrap">
-          Dev Utility Hub
-          <span className="w-3 h-7 md:h-10 bg-primary animate-blink inline-block" aria-hidden />
-        </h1>
-        <p className="text-sm md:text-base text-muted-foreground max-w-2xl leading-relaxed">
-          Small, fast tools for everyday dev work. No login, no setup — pick a tool and go.
-        </p>
+  const [selectedCategory, setSelectedCategory] = useState("All");
+  const visibleTools = filterTools("", selectedCategory);
+  const categories = ["All", ...toolCategories];
 
-        <div className="mt-2 flex flex-wrap gap-2 text-[11px] uppercase tracking-widest text-muted-foreground">
-          <span className="border border-border px-2 py-1">No login</span>
-          <span className="border border-border px-2 py-1">Runs in your browser</span>
-          <span className="border border-border px-2 py-1">{tools.length} tools</span>
-        </div>
+  return (
+    <div className="mx-auto flex max-w-[1280px] flex-col gap-8 px-4 py-7 md:px-6 md:py-10">
+      <section className="flex flex-col gap-3">
+        <h1 className="flex flex-wrap items-center gap-3 text-3xl font-bold tracking-tight md:text-4xl">
+          Dev Utility Hub
+          <span className="inline-block h-7 w-2 bg-primary md:h-9" aria-hidden />
+        </h1>
+        <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground md:text-base">
+          Fast tools for everyday development.
+        </p>
       </section>
 
-      {/* Modules grid */}
       <section>
-        <h2 className="sr-only">Available tools</h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-5">
-          {tools.map((tool) => {
+        <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 className="text-lg font-bold">Browse tools</h2>
+            <p className="mt-1 text-xs text-muted-foreground" aria-live="polite">
+              {visibleTools.length} {visibleTools.length === 1 ? "tool" : "tools"}
+              {selectedCategory !== "All" ? ` · ${selectedCategory}` : " available"}
+            </p>
+          </div>
+          <span className="text-xs text-muted-foreground">Choose a category</span>
+        </div>
+
+        <div className="scrollbar-terminal mb-5 flex gap-2 overflow-x-auto pb-1" role="group" aria-label="Filter tools by category">
+          {categories.map((category) => (
+            <Button
+              key={category}
+              type="button"
+              variant={selectedCategory === category ? "default" : "outline"}
+              aria-pressed={selectedCategory === category}
+              onClick={() => setSelectedCategory(category)}
+              className="h-8 shrink-0 rounded-none px-3 text-xs"
+            >
+              {category}
+            </Button>
+          ))}
+        </div>
+
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          {visibleTools.map((tool) => {
             const Icon = tool.icon;
             return (
               <Link
                 key={tool.slug}
                 to={`/${tool.slug}`}
-                className="group relative flex flex-col min-h-[170px] p-5 border border-border hover:border-primary hover:bg-muted/40 transition-colors"
+                aria-label={`Open ${tool.name}`}
+                className="group flex min-h-[150px] flex-col border border-border bg-card/30 p-4 transition-colors hover:border-primary hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
-                <div className="flex items-start justify-between mb-3">
-                  <div className="h-10 w-10 border border-border flex items-center justify-center font-bold text-sm group-hover:bg-primary group-hover:text-primary-foreground group-hover:border-primary transition-colors">
+                <div className="mb-3 flex items-center justify-between gap-3">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center border border-border font-bold text-xs transition-colors group-hover:border-primary group-hover:bg-primary group-hover:text-primary-foreground">
                     {tool.symbol}
                   </div>
-                  <Icon className="h-4 w-4 text-muted-foreground group-hover:text-primary" aria-hidden />
+                  <span className="text-[10px] uppercase text-muted-foreground">{tool.category}</span>
                 </div>
-                <h3 className="text-lg font-bold tracking-tight mb-1 group-hover:text-primary">
+                <h3 className="mb-1 text-base font-bold group-hover:text-primary">
                   {tool.name}
                 </h3>
-                <p className="text-sm text-muted-foreground leading-relaxed flex-1">
+                <p className="flex-1 text-sm leading-relaxed text-muted-foreground">
                   {tool.short}
                 </p>
-                <div className="flex justify-end items-end text-[10px] text-muted-foreground mt-3 uppercase tracking-widest">
-                  <span className="text-primary group-hover:underline">Open →</span>
+                <div className="mt-3 flex items-center justify-between text-[10px] uppercase">
+                  <Icon className="h-4 w-4 text-muted-foreground group-hover:text-primary" aria-hidden />
+                  <span className="text-primary group-hover:underline">Open tool →</span>
                 </div>
               </Link>
             );
@@ -55,7 +80,6 @@ const Index = () => {
         </div>
       </section>
 
-      {/* Ad slot */}
       <AdSlot slot="home-bottom" variant="banner" />
     </div>
   );

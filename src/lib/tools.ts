@@ -62,4 +62,20 @@ export const tools: Tool[] = [
   { slug: "gitignore", name: ".gitignore Gen", symbol: ".gi", short: "Build a .gitignore file.", description: "Pick your stacks and generate a combined .gitignore file.", icon: FileX, category: "Reference" },
 ];
 
+export const toolCategories = Array.from(
+  new Set(tools.map((tool) => tool.category).filter((category): category is string => Boolean(category)))
+);
+
+export const filterTools = (query: string, category = "All"): Tool[] => {
+  const terms = query.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
+
+  return tools.filter((tool) => {
+    if (category !== "All" && tool.category !== category) return false;
+    const searchableText = [tool.name, tool.short, tool.description, tool.category ?? ""]
+      .join(" ")
+      .toLocaleLowerCase();
+    return terms.every((term) => searchableText.includes(term));
+  });
+};
+
 export const getTool = (slug: string) => tools.find((t) => t.slug === slug);

@@ -1,30 +1,39 @@
 import { Link, useNavigate } from "react-router-dom";
-import { useEffect, useState } from "react";
-import { Search } from "lucide-react";
-import { tools } from "@/lib/tools";
+import { useEffect, useRef, useState } from "react";
+import { Search, X } from "lucide-react";
+import { filterTools } from "@/lib/tools";
+import { Button } from "@/components/ui/button";
 
 export const TerminalHeader = () => {
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const inputRef = useRef<HTMLInputElement>(null);
   const navigate = useNavigate();
+  const matches = filterTools(query);
+
+  const openTool = (slug: string) => {
+    navigate(`/${slug}`);
+    setOpen(false);
+    setQuery("");
+    setActiveIndex(0);
+  };
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
-        setOpen((v) => !v);
+        setOpen(true);
+        requestAnimationFrame(() => inputRef.current?.focus());
       }
-      if (e.key === "Escape") setOpen(false);
+      if (e.key === "Escape") {
+        setOpen(false);
+        setQuery("");
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
-
-  const matches = tools.filter(
-    (t) =>
-      t.name.toLowerCase().includes(query.toLowerCase()) ||
-      t.short.toLowerCase().includes(query.toLowerCase())
-  );
 
   return (
     <header className="w-full">
@@ -35,43 +44,95 @@ export const TerminalHeader = () => {
           </span>
         </Link>
 
-        <div className="flex-1 max-w-md relative">
+        <div className="relative flex-1 max-w-xl">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
           <input
+            ref={inputRef}
             value={query}
             onChange={(e) => {
               setQuery(e.target.value);
+              setActiveIndex(0);
               setOpen(true);
             }}
             onFocus={() => setOpen(true)}
             onBlur={() => setTimeout(() => setOpen(false), 150)}
             placeholder="Search tools..."
             aria-label="Search tools"
-            className="w-full bg-input/40 border border-border py-1.5 pl-9 pr-14 text-sm focus:outline-none focus:border-primary placeholder:text-muted-foreground transition-colors"
+            role="combobox"
+            aria-autocomplete="list"
+            aria-expanded={open && query.trim().length > 0}
+            aria-controls="tool-search-results"
+            aria-activedescendant={open && matches[activeIndex] ? `tool-result-${matches[activeIndex].slug}` : undefined}
+            onKeyDown={(e) => {
+              if (e.key === "ArrowDown" && matches.length > 0) {
+                e.preventDefault();
+                setActiveIndex((index) => (index + 1) % matches.length);
+              }
+              if (e.key === "ArrowUp" && matches.length > 0) {
+                e.preventDefault();
+                setActiveIndex((index) => (index - 1 + matches.length) % matches.length);
+              }
+              if (e.key === "Enter" && matches[activeIndex]) {
+                e.preventDefault();
+                openTool(matches[activeIndex].slug);
+              }
+            }}
+            className="w-full border border-border bg-input/40 py-2 pl-9 pr-20 text-sm transition-colors placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring/30"
           />
-          <div className="absolute right-2 top-1/2 -translate-y-1/2 hidden sm:flex gap-1">
-            <kbd className="text-[10px] text-muted-foreground border border-border px-1">⌘</kbd>
-            <kbd className="text-[10px] text-muted-foreground border border-border px-1">K</kbd>
+          {query && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              aria-label="Clear search"
+              title="Clear search"
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => {
+                setQuery("");
+                setActiveIndex(0);
+                inputRef.current?.focus();
+              }}
+              className="absolute right-10 top-1/2 h-7 w-7 -translate-y-1/2"
+            >
+              <X className="h-3.5 w-3.5" />
+            </Button>
+          )}
+          <div className="pointer-events-none absolute right-2 top-1/2 hidden -translate-y-1/2 items-center gap-1 sm:flex">
+            <kbd className="border border-border px-1 text-[10px] text-muted-foreground">⌘</kbd>
+            <kbd className="border border-border px-1 text-[10px] text-muted-foreground">K</kbd>
           </div>
 
-          {open && query && (
-            <div className="absolute left-0 right-0 top-full mt-1 border border-border bg-popover max-h-72 overflow-auto scrollbar-terminal z-50">
+          {open && query.trim() && (
+            <div
+              id="tool-search-results"
+              role="listbox"
+              aria-label="Matching tools"
+              className="scrollbar-terminal absolute left-0 right-0 top-full z-50 mt-1 max-h-80 overflow-auto border border-border bg-popover shadow-lg"
+            >
               {matches.length === 0 ? (
-                <div className="px-3 py-2 text-xs text-muted-foreground">No matches</div>
+                <div className="px-3 py-3 text-sm text-muted-foreground">No tools found</div>
               ) : (
-                matches.map((t) => (
-                  <button
-                    key={t.slug}
-                    onMouseDown={() => {
-                      navigate(`/${t.slug}`);
-                      setOpen(false);
-                      setQuery("");
-                    }}
-                    className="w-full text-left px-3 py-2 text-sm hover:bg-muted hover:text-primary border-b border-border/50 last:border-0"
+                matches.map((tool, index) => (
+                  <Button
+                    key={tool.slug}
+                    id={`tool-result-${tool.slug}`}
+                    type="button"
+                    role="option"
+                    aria-selected={index === activeIndex}
+                    variant="ghost"
+                    onMouseDown={(e) => e.preventDefault()}
+                    onMouseEnter={() => setActiveIndex(index)}
+                    onClick={() => openTool(tool.slug)}
+                    className={`h-auto w-full justify-start rounded-none border-b border-border/50 px-3 py-2.5 text-left last:border-0 ${index === activeIndex ? "bg-muted text-primary" : ""}`}
                   >
-                    <span className="text-primary">{t.name}</span>
-                    <span className="text-muted-foreground"> — {t.short}</span>
-                  </button>
+                    <span className="flex min-w-0 flex-1 flex-col items-start gap-0.5 whitespace-normal">
+                      <span className="flex w-full items-center justify-between gap-3">
+                        <span className="truncate font-medium">{tool.name}</span>
+                        <span className="shrink-0 text-[10px] uppercase text-muted-foreground">{tool.category}</span>
+                      </span>
+                      <span className="line-clamp-1 text-xs font-normal text-muted-foreground">{tool.short}</span>
+                    </span>
+                  </Button>
                 ))
               )}
             </div>

@@ -12,7 +12,7 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar";
-import { tools } from "@/lib/tools";
+import { toolCategories, tools } from "@/lib/tools";
 
 export const AppSidebar = () => {
   const { state } = useSidebar();
@@ -55,37 +55,37 @@ export const AppSidebar = () => {
           </SidebarGroupContent>
         </SidebarGroup>
 
-        <SidebarGroup>
-          {!collapsed && (
-            <SidebarGroupLabel className="text-[10px] uppercase tracking-widest">
-              Tools
-            </SidebarGroupLabel>
-          )}
-          <SidebarGroupContent>
-            <SidebarMenu>
-              {tools.map((tool) => {
-                const Icon = tool.icon;
-                const path = `/${tool.slug}`;
-                return (
-                  <SidebarMenuItem key={tool.slug}>
-                    <SidebarMenuButton
-                      asChild
-                      isActive={isActive(path)}
-                      tooltip={tool.name}
-                    >
-                      <NavLink to={path} className="flex items-center gap-2">
-                        <Icon className="h-4 w-4 shrink-0" />
-                        {!collapsed && (
-                          <span className="truncate">{tool.name}</span>
-                        )}
-                      </NavLink>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                );
-              })}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
+        {toolCategories.map((category) => (
+          <SidebarGroup key={category}>
+            {!collapsed && (
+              <SidebarGroupLabel className="text-[10px] uppercase tracking-widest">
+                {category}
+              </SidebarGroupLabel>
+            )}
+            <SidebarGroupContent>
+              <SidebarMenu>
+                {tools.filter((tool) => tool.category === category).map((tool) => {
+                  const Icon = tool.icon;
+                  const path = `/${tool.slug}`;
+                  return (
+                    <SidebarMenuItem key={tool.slug}>
+                      <SidebarMenuButton
+                        asChild
+                        isActive={isActive(path)}
+                        tooltip={tool.name}
+                      >
+                        <NavLink to={path} className="flex items-center gap-2">
+                          <Icon className="h-4 w-4 shrink-0" />
+                          {!collapsed && <span className="truncate">{tool.name}</span>}
+                        </NavLink>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  );
+                })}
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        ))}
       </SidebarContent>
     </Sidebar>
   );
