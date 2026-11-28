@@ -1,3 +1,3 @@
-- [ ] Improve tool discovery: home categories, filters, global search, and grouped sidebar.
-- [ ] Verify all tool routes and representative workflows; fix issues found.
-- [ ] Run project tests and confirm the preview is clean.
+- [x] Improve tool discovery: home categories, filters, global search, and grouped sidebar.
+- [x] Verify all tool routes and representative workflows; fix issues found.
+- [x] Run project tests and confirm the preview is clean.

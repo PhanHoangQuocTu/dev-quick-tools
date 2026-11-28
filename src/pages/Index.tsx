@@ -30,7 +30,6 @@ const Index = () => {
               {selectedCategory !== "All" ? ` · ${selectedCategory}` : " available"}
             </p>
           </div>
-          <span className="text-xs text-muted-foreground">Choose a category</span>
         </div>
 
         <div className="scrollbar-terminal mb-5 flex gap-2 overflow-x-auto pb-1" role="group" aria-label="Filter tools by category">
