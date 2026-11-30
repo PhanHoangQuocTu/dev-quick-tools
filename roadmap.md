@@ -1,3 +1,5 @@
 - [x] Improve tool discovery: home categories, filters, global search, and grouped sidebar.
 - [x] Verify all tool routes and representative workflows; fix issues found.
 - [x] Run project tests and confirm the preview is clean.
+- [ ] Instrument searches, category filters, and tool opens with privacy-safe events.
+- [ ] Register event schemas and validate tracking in the existing analytics pipeline.
