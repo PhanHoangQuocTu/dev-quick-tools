@@ -39,7 +39,14 @@ const Index = () => {
               type="button"
               variant={selectedCategory === category ? "default" : "outline"}
               aria-pressed={selectedCategory === category}
-              onClick={() => setSelectedCategory(category)}
+              onClick={() => {
+                if (selectedCategory === category) return;
+                setSelectedCategory(category);
+                window.__lovableEvents?.track?.("project.tool_category_filter", {
+                  category,
+                  result_count: filterTools("", category).length,
+                });
+              }}
               className="h-8 shrink-0 rounded-none px-3 text-xs"
             >
               {category}

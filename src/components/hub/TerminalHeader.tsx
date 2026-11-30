@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "react-router-dom";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Search, X } from "lucide-react";
 import { filterTools } from "@/lib/tools";
 import { Button } from "@/components/ui/button";
@@ -9,10 +9,32 @@ export const TerminalHeader = () => {
   const [open, setOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
+  const searchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pendingSearchRef = useRef<string | null>(null);
+  const latestQueryRef = useRef(query);
+  latestQueryRef.current = query;
   const navigate = useNavigate();
   const matches = filterTools(query);
 
+  const reportSearch = useCallback((value: string) => {
+    const normalized = value.trim();
+    if (!normalized || pendingSearchRef.current !== normalized) return;
+
+    pendingSearchRef.current = null;
+    if (searchTimerRef.current) {
+      clearTimeout(searchTimerRef.current);
+      searchTimerRef.current = null;
+    }
+
+    const resultCount = filterTools(normalized).length;
+    window.__lovableEvents?.track?.("project.tool_search", {
+      result_count: resultCount,
+      has_results: resultCount > 0,
+    });
+  }, []);
+
   const openTool = (slug: string) => {
+    reportSearch(query);
     navigate(`/${slug}`);
     setOpen(false);
     setQuery("");
@@ -27,12 +49,17 @@ export const TerminalHeader = () => {
         requestAnimationFrame(() => inputRef.current?.focus());
       }
       if (e.key === "Escape") {
+        reportSearch(latestQueryRef.current);
         setOpen(false);
         setQuery("");
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
+  }, [reportSearch]);
+
+  useEffect(() => () => {
+    if (searchTimerRef.current) clearTimeout(searchTimerRef.current);
   }, []);
 
   return (
@@ -50,12 +77,22 @@ export const TerminalHeader = () => {
             ref={inputRef}
             value={query}
             onChange={(e) => {
-              setQuery(e.target.value);
+              const nextQuery = e.target.value;
+              const normalized = nextQuery.trim();
+              setQuery(nextQuery);
               setActiveIndex(0);
               setOpen(true);
+              if (searchTimerRef.current) clearTimeout(searchTimerRef.current);
+              pendingSearchRef.current = normalized || null;
+              searchTimerRef.current = normalized
+                ? setTimeout(() => reportSearch(normalized), 600)
+                : null;
             }}
             onFocus={() => setOpen(true)}
-            onBlur={() => setTimeout(() => setOpen(false), 150)}
+            onBlur={() => {
+              reportSearch(query);
+              setTimeout(() => setOpen(false), 150);
+            }}
             placeholder="Search tools..."
             aria-label="Search tools"
             role="combobox"
@@ -88,6 +125,7 @@ export const TerminalHeader = () => {
               title="Clear search"
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => {
+                reportSearch(query);
                 setQuery("");
                 setActiveIndex(0);
                 inputRef.current?.focus();

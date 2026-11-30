@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "events": {
+    "project.tool_category_filter": {
+      "event_schema_version": 1,
+      "description": "Fires when a visitor changes the home-page tool category filter, with the selected category and number of tools shown.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "category": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "result_count": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "category",
+          "result_count"
+        ],
+        "type": "object"
+      }
+    },
+    "project.tool_opened": {
+      "event_schema_version": 1,
+      "description": "Fires when a registered developer tool page is opened, recording its tool slug and category.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "category": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "tool_slug": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "tool_slug",
+          "category"
+        ],
+        "type": "object"
+      }
+    },
+    "project.tool_search": {
+      "event_schema_version": 1,
+      "description": "Fires once after a non-empty tool search settles, is submitted, or is abandoned; it reports result availability without recording the entered search text.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "has_results": {
+            "type": "boolean"
+          },
+          "result_count": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "result_count",
+          "has_results"
+        ],
+        "type": "object"
+      }
+    }
+  }
+}
